@@ -64,7 +64,7 @@ namespace Direction.NFSe.Danfe
             }
         }
 
-        public static string BuildInfComplementares(Servico? serv, NFSeSubstituida? subst)
+        public static string BuildInfComplementares(Servico? serv, NFSeSubstituida? subst, bool incluirNbs = true)
         {
             if (serv?.cServ == null) return "";
 
@@ -84,9 +84,41 @@ namespace Direction.NFSe.Danfe
                     AppendWithSeparator(sb, $"<b>Inf Cont:</b> {serv.infoCompl.xInfComp}");
             }
 
-            if (serv.cServ.cNBS != 0)
+            if (incluirNbs && serv.cServ.cNBS != 0)
             {
                 AppendWithSeparator(sb, $"<b>NBS:</b> {serv.cServ.cNBS}");
+            }
+
+            return sb.Length == 0 ? "-" : sb.ToString();
+        }
+
+        // Usado apenas pelo template danfe-nota-control.html: combina o texto de
+        // "xOutInf" (informado pela prefeitura, separado por "|") com as
+        // informações complementares já extraídas por BuildInfComplementares (sem o NBS,
+        // que já aparece em "Dados do Serviço Prestado" nesse leiaute).
+        public static string BuildInfComplementaresControl(string? xOutInf, Servico? serv, NFSeSubstituida? subst)
+        {
+            var sb = new StringBuilder();
+
+            if (!string.IsNullOrWhiteSpace(xOutInf))
+            {
+                // Não faz HtmlEncode: o texto já vem da prefeitura (XML assinado) e pode
+                // conter marcação própria (ex.: "<br>"), no mesmo espírito de
+                // BuildInfComplementares logo abaixo, que também não escapa seu conteúdo.
+                foreach (var parte in xOutInf!.Split('|'))
+                {
+                    var trimmed = parte.Trim();
+                    if (trimmed.Length == 0) continue;
+                    if (sb.Length > 0) sb.Append("<br/>");
+                    sb.Append(trimmed);
+                }
+            }
+
+            var extra = BuildInfComplementares(serv, subst, incluirNbs: false);
+            if (!string.IsNullOrWhiteSpace(extra) && extra != "-")
+            {
+                if (sb.Length > 0) sb.Append("<br/>");
+                sb.Append(extra);
             }
 
             return sb.Length == 0 ? "-" : sb.ToString();
@@ -145,6 +177,14 @@ namespace Direction.NFSe.Danfe
             return fone!;
         }
 
+        public static string FormatNbs(string? cNbs)
+        {
+            if (string.IsNullOrWhiteSpace(cNbs)) return "-";
+            var digits = OnlyDigits(cNbs!);
+            if (digits.Length != 9) return cNbs!;
+            return $"{digits.Substring(0, 1)}.{digits.Substring(1, 4)}.{digits.Substring(5, 2)}.{digits.Substring(7, 2)}";
+        }
+
         public static string OnlyDigits(string s)
         {
             var sb = new StringBuilder(s?.Length ?? 0);
@@ -194,7 +234,7 @@ namespace Direction.NFSe.Danfe
             return Regex.Replace(html, pattern, "", RegexOptions.Singleline);
         }
 
-        public static string ApplyConditionalSections(string html, bool hasTomador, bool hasIntermediario)
+        public static string ApplyConditionalSections(string html, bool hasTomador, bool hasIntermediario, bool hasDestinatario = false)
         {
             // TOMADOR
             if (hasTomador)
@@ -214,6 +254,16 @@ namespace Direction.NFSe.Danfe
             else
             {
                 html = RemoveBlock(html, "<!-- INTERMEDIARIO:BEGIN_IDENTIFIED -->", "<!-- INTERMEDIARIO:END_IDENTIFIED -->");
+            }
+
+            // DESTINATÁRIO
+            if (hasDestinatario)
+            {
+                html = RemoveBlock(html, "<!-- DESTINATARIO:BEGIN_NOT_IDENTIFIED -->", "<!-- DESTINATARIO:END_NOT_IDENTIFIED -->");
+            }
+            else
+            {
+                html = RemoveBlock(html, "<!-- DESTINATARIO:BEGIN_IDENTIFIED -->", "<!-- DESTINATARIO:END_IDENTIFIED -->");
             }
 
             return html;

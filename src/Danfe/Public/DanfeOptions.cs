@@ -18,15 +18,32 @@ public sealed class DanfeOptions
     /// <summary>Diretório base para resolução de paths relativos (default: AppContext.BaseDirectory).</summary>
     public string? BasePath { get; init; }
 
-    /// <summary>Path completo do template HTML. Se nulo, usa {BasePath}/Templates/Danfe.html</summary>
+    /// <summary>Path completo do template HTML. Se nulo, usa {BasePath}/assets/templates/danfe.html</summary>
     public string? TemplatePath { get; init; }
 
-    /// <summary>Path do CSV de estados. Se nulo, usa {BasePath}/Assets/estados.csv</summary>
+    /// <summary>Path do CSV de estados. Se nulo, usa {BasePath}/assets/estados.csv</summary>
     public string? EstadosCsvPath { get; init; }
 
-    /// <summary>Path do CSV de municípios. Se nulo, usa {BasePath}/Assets/municipios.csv</summary>
+    /// <summary>Path do CSV de municípios. Se nulo, usa {BasePath}/assets/municipios.csv</summary>
     public string? MunicipiosCsvPath { get; init; }
 
     /// <summary>Se true, inicializa automaticamente o cache de municípios ao gerar o PDF.</summary>
     public bool AutoInitializeMunicipios { get; init; } = true;
+
+    /// <summary>Modelo/leiaute do DANFSe a ser utilizado na geração do PDF (default: <see cref="DanfeModelo.Padrao"/>).</summary>
+    public DanfeModelo Modelo { get; init; } = DanfeModelo.Padrao;
+
+    /// <summary>
+    /// Nome do sistema exibido no rodapé do template <see cref="DanfeModelo.PadraoNotaControl"/>
+    /// (ex.: "Core - Emissão de Nota Fiscal"). O rodapé só é exibido quando
+    /// <see cref="SistemaNome"/> e <see cref="SistemaUrl"/> estiverem ambos preenchidos.
+    /// </summary>
+    public string? SistemaNome { get; init; }
+
+    /// <summary>
+    /// URL do sistema exibida no rodapé do template <see cref="DanfeModelo.PadraoNotaControl"/>
+    /// (ex.: "https://emissaonotafiscal.com.br/"). O rodapé só é exibido quando
+    /// <see cref="SistemaNome"/> e <see cref="SistemaUrl"/> estiverem ambos preenchidos.
+    /// </summary>
+    public string? SistemaUrl { get; init; }
 }

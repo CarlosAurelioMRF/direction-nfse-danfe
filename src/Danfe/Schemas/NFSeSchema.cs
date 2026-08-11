@@ -34,7 +34,8 @@ namespace Direction.NFSe.Danfe
         public long nDFSe { get; set; }
         public Emit? emit { get; set; }
         public ValoresNfse? valores { get; set; }
-        public IBSCBS? IBSCBS { get; set; }
+        public string? xOutInf { get; set; }
+        public IBSCBSNFSe? IBSCBS { get; set; }
         public DPS? DPS { get; set; }
     }
 
@@ -71,7 +72,6 @@ namespace Direction.NFSe.Danfe
         public decimal? vISSQN { get; set; }
         public decimal? vTotalRet { get; set; }
         public decimal vLiq { get; set; }
-        public string? xOutInf { get; set; }
 
         // ShouldSerialize para DECIMAL?
         public bool ShouldSerializevCalcDR() => vCalcDR.HasValue;
@@ -452,6 +452,76 @@ namespace Direction.NFSe.Danfe
         public bool ShouldSerializepTotTribSN() => pTotTribSN != 0;
     }
 
+    // IBSCBS no nível infNFSe (totalizadores/local de incidência) tem um shape
+    // completamente diferente do IBSCBS no nível infDPS (classe IBSCBS abaixo).
+    public class IBSCBSNFSe
+    {
+        public string? cLocalidadeIncid { get; set; }
+        public string? xLocalidadeIncid { get; set; }
+        public IBSCBSNFSeValores? valores { get; set; }
+        public TotCIBS? totCIBS { get; set; }
+    }
+
+    public class IBSCBSNFSeValores
+    {
+        public decimal? vBC { get; set; }
+        public decimal? vCalcReeRepRes { get; set; }
+        public IBSCBSUf? uf { get; set; }
+        public IBSCBSMun? mun { get; set; }
+        public IBSCBSFed? fed { get; set; }
+    }
+
+    public class IBSCBSUf
+    {
+        public decimal? pIBSUF { get; set; }
+        public decimal? pRedAliqUF { get; set; }
+        public decimal? pAliqEfetUF { get; set; }
+    }
+
+    public class IBSCBSMun
+    {
+        public decimal? pIBSMun { get; set; }
+        public decimal? pRedAliqMun { get; set; }
+        public decimal? pAliqEfetMun { get; set; }
+    }
+
+    public class IBSCBSFed
+    {
+        public decimal? pCBS { get; set; }
+        public decimal? pRedAliqCBS { get; set; }
+        public decimal? pAliqEfetCBS { get; set; }
+    }
+
+    public class TotCIBS
+    {
+        public decimal? vTotNF { get; set; }
+        public GIBS? gIBS { get; set; }
+        public GCBS? gCBS { get; set; }
+    }
+
+    public class GIBS
+    {
+        public decimal? vIBSTot { get; set; }
+        public GIBSUFTot? gIBSUFTot { get; set; }
+        public GIBSMunTot? gIBSMunTot { get; set; }
+    }
+
+    public class GIBSUFTot
+    {
+        public decimal? vIBSUF { get; set; }
+    }
+
+    public class GIBSMunTot
+    {
+        public decimal? vIBSMun { get; set; }
+    }
+
+    public class GCBS
+    {
+        public decimal? vCBS { get; set; }
+    }
+
+    // IBSCBS no nível infDPS (indicadores de operação, classificação tributária, destinatário).
     public class IBSCBS
     {
         public int finNFSe { get; set; }

@@ -35,10 +35,10 @@ namespace Direction.NFSe.Danfe
                     throw new FileNotFoundException("Arquivo municipios.csv não encontrado.", municipiosCsvPath);
 
                 // codigo_uf → "UF"
-                var mapaUf = CarregarEstados(estadosCsvPath);
+                var mapaUf = CarregarEstados(estadosCsvPath, out var mapaUfNome);
 
                 // codigo_ibge → Municipio
-                _municipiosPorCodigo = CarregarMunicipios(municipiosCsvPath, mapaUf);
+                _municipiosPorCodigo = CarregarMunicipios(municipiosCsvPath, mapaUf, mapaUfNome);
 
                 _initialized = true;
             }
@@ -65,9 +65,10 @@ namespace Direction.NFSe.Danfe
         /// Formato esperado (primeiras colunas):
         /// codigo_uf,uf,nome,latitude,longitude,regiao
         /// </summary>
-        private static Dictionary<int, string> CarregarEstados(string estadosCsvPath)
+        private static Dictionary<int, string> CarregarEstados(string estadosCsvPath, out Dictionary<int, string> mapaUfNome)
         {
             var dict = new Dictionary<int, string>();
+            var dictNome = new Dictionary<int, string>();
 
             foreach (var line in File.ReadLines(estadosCsvPath))
             {
@@ -92,8 +93,14 @@ namespace Direction.NFSe.Danfe
                 {
                     dict[codigoUf] = uf;
                 }
+
+                if (parts.Length > 2 && !dictNome.ContainsKey(codigoUf))
+                {
+                    dictNome[codigoUf] = parts[2].Trim();
+                }
             }
 
+            mapaUfNome = dictNome;
             return dict;
         }
 
@@ -105,7 +112,8 @@ namespace Direction.NFSe.Danfe
         /// </summary>
         private static Dictionary<int, Municipio> CarregarMunicipios(
             string municipiosCsvPath,
-            Dictionary<int, string> mapaCodigoUfParaUf)
+            Dictionary<int, string> mapaCodigoUfParaUf,
+            Dictionary<int, string> mapaCodigoUfParaNome)
         {
             var dict = new Dictionary<int, Municipio>();
 
@@ -157,6 +165,8 @@ namespace Direction.NFSe.Danfe
                 if (!mapaCodigoUfParaUf.TryGetValue(codigoUf, out var uf))
                     continue; // se não achou UF, ignora esse município
 
+                mapaCodigoUfParaNome.TryGetValue(codigoUf, out var ufNome);
+
                 // siafi_id
                 int siafiId = 0;
                 if (parts.Length > 6)
@@ -174,6 +184,13 @@ namespace Direction.NFSe.Danfe
                 // logo_name
                 var logoName = parts.Length > 10 ? parts[10].Trim() : string.Empty;
 
+                // nota_control_url (URL de consulta pública do sistema Nota Control, quando aplicável)
+                var notaControlUrl = parts.Length > 11 ? parts[11].Trim() : string.Empty;
+
+                // prefeitura_titulo / prefeitura_info (cabeçalho do template Nota Control)
+                var prefeituraTitulo = parts.Length > 12 ? parts[12].Trim() : string.Empty;
+                var prefeituraInfo = parts.Length > 13 ? parts[13].Trim() : string.Empty;
+
                 var municipio = new Municipio
                 {
                     CodigoIbge = codigoIbge,
@@ -183,11 +200,15 @@ namespace Direction.NFSe.Danfe
                     Capital = capital,
                     CodigoUf = codigoUf,
                     Uf = uf,
+                    UfNome = ufNome ?? string.Empty,
                     SiafiId = siafiId,
                     Ddd = ddd,
                     FusoHorario = fusoHorario,
                     LogoPath = logoPath,
-                    LogoName = logoName
+                    LogoName = logoName,
+                    NotaControlUrl = notaControlUrl,
+                    PrefeituraTitulo = prefeituraTitulo,
+                    PrefeituraInfo = prefeituraInfo
                 };
 
                 dict[codigoIbge] = municipio;
@@ -210,11 +231,32 @@ namespace Direction.NFSe.Danfe
             /// Sigla da UF, preenchida a partir do estados.csv.
             /// </summary>
             public string Uf { get; set; } = string.Empty;
+
+            /// <summary>
+            /// Nome completo da UF (ex.: "Goiás"), preenchido a partir do estados.csv.
+            /// </summary>
+            public string UfNome { get; set; } = string.Empty;
             public int SiafiId { get; set; }
             public string Ddd { get; set; } = string.Empty;
             public string FusoHorario { get; set; } = string.Empty;
             public string LogoPath { get; set; } = string.Empty;
             public string LogoName { get; set; } = string.Empty;
+
+            /// <summary>
+            /// URL de consulta pública do sistema Nota Control para este município
+            /// (ex.: "https://www.issnetonline.com.br/goiania/online/"), quando aplicável.
+            /// </summary>
+            public string NotaControlUrl { get; set; } = string.Empty;
+
+            /// <summary>
+            /// Título do cabeçalho do template Nota Control (ex.: "Prefeitura Municipal de Goiânia - GO").
+            /// </summary>
+            public string PrefeituraTitulo { get; set; } = string.Empty;
+
+            /// <summary>
+            /// Linhas de apoio do cabeçalho do template Nota Control (secretaria/telefone), em HTML.
+            /// </summary>
+            public string PrefeituraInfo { get; set; } = string.Empty;
 
             /// <summary>
             /// Conveniência para manter o formato antigo: "Nome - UF".

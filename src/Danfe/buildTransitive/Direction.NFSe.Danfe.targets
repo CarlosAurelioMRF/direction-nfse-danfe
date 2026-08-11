@@ -1,12 +1,12 @@
 <Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
 
-    <!-- Se os Assets foram adicionados ao projeto consumidor (como Content/None), força a cópia -->
+    <!-- Se os assets foram adicionados ao projeto consumidor (como Content/None), força a cópia -->
     <ItemGroup>
-        <Content Update="Assets\**\*">
+        <Content Update="assets\**\*">
             <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
         </Content>
 
-        <None Update="Assets\**\*">
+        <None Update="assets\**\*">
             <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
         </None>
     </ItemGroup>

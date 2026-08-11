@@ -66,15 +66,15 @@
 
 
     <ItemGroup>
-  <None Include="Assets\**\*" Pack="true" PackagePath="contentFiles\any\any\Direction.NFSe.Danfe\Assets\">
+  <None Include="assets\**\*" Pack="true" PackagePath="contentFiles\any\any\Direction.NFSe.Danfe\assets\">
     <PackageCopyToOutput>true</PackageCopyToOutput>
   </None>
 </ItemGroup>
 
 
 <ItemGroup>
-    <!-- Para dev local (ProjectReference): copia Assets para bin -->
-    <Content Include="Assets\**\*">
+    <!-- Para dev local (ProjectReference): copia assets para bin -->
+    <Content Include="assets\**\*">
         <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
         <Visible>false</Visible>
     </Content>

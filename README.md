@@ -43,7 +43,7 @@ var danfe = new DanfeService(new DanfeOptions
     // BasePath = AppContext.BaseDirectory,
 
     // Opcional: template customizado
-    // TemplatePath = @"C:\meu-layout\Danfe.html"
+    // TemplatePath = @"C:\meu-layout\danfe.html"
 });
 
 DanfeResult result = danfe.Generate(
@@ -78,10 +78,10 @@ File.WriteAllBytes("danfse.pdf", result.PdfBytes);
 ---
 
 ## Para inserir logos do seu município
-- O repositório não tem a logo de todos os municípios. Você pode criar a do seu município obedecendo o padrão de **400x400** pixels e colocando na pasta **"Assets\Logos"**.
+- O repositório não tem a logo de todos os municípios. Você pode criar a do seu município obedecendo o padrão de **400x400** pixels e colocando na pasta **"assets\logos"**.
 - Você deve ainda modificar o arquivo **municipios.csv**, localizando seu município e complementando as informações de logo_path e logo_name, como no exemplo abaixo para **Recife**:
 ```csv
-2611606,Recife,-8.04666,-34.8771,1,26,2531,81,America/Sao_Paulo,Assets\Logos\logoRecife.png,Prefeitura do Recife<br>Secretaria de Finanças<br>faleconosco@recife.pe.gov.br
+2611606,Recife,-8.04666,-34.8771,1,26,2531,81,America/Sao_Paulo,assets\logos\logoRecife.png,Prefeitura do Recife<br>Secretaria de Finanças<br>faleconosco@recife.pe.gov.br
 ```
 - Se você usar o código do munícipio, por exemplo: 2611606.png, nesse caso não precisa modificar o arquivo de municípios. Esse arquivo terá precedência a opção anterior.
 
@@ -153,7 +153,7 @@ Isso melhora legibilidade, evita erros e facilita evolução futura.
 O template HTML padrão está em:
 
 ```
-src/Danfe/Assets/Templates/Danfe.html
+src/Danfe/assets/templates/danfe.html
 ```
 
 Você pode:
