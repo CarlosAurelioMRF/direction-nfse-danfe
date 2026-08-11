@@ -20,7 +20,7 @@ public sealed class DanfeHtmlRenderer
         _options = options ?? new DanfeOptions();
 
         var basePath = _options.BasePath ?? AppContext.BaseDirectory;
-        _templatePath = _options.TemplatePath ?? Path.Combine(basePath, "Assets", "Templates", "Danfe.html");
+        _templatePath = _options.TemplatePath ?? Path.Combine(basePath, "templates", "danfe.html");
     }
 
     public (string Html, IReadOnlyList<DanfeWarning> Warnings) RenderInternal(NFSeSchema nfse, DanfeEnvironment environment, DanfeStatus status)
@@ -98,8 +98,8 @@ public sealed class DanfeHtmlRenderer
         if (_options.AutoInitializeMunicipios)
         {
             var basePath = _options.BasePath ?? AppContext.BaseDirectory;
-            var estados = _options.EstadosCsvPath ?? Path.Combine(basePath, "Assets", "estados.csv");
-            var municipios = _options.MunicipiosCsvPath ?? Path.Combine(basePath, "Assets", "municipios.csv");
+            var estados = _options.EstadosCsvPath ?? Path.Combine(basePath, "estados.csv");
+            var municipios = _options.MunicipiosCsvPath ?? Path.Combine(basePath, "municipios.csv");
             MunicipiosIbge.Initialize(estados, municipios);
         }
 
@@ -121,7 +121,7 @@ public sealed class DanfeHtmlRenderer
         var logoBase64 = GetLogoMunicipio(municipioPrestador);
 
         // Logo da nfse
-        var logoNfse = _options.LogoNFSePath != null ? Helper.GetLogo(_options.LogoNFSePath) : Helper.GetLogo(Path.Combine(AppContext.BaseDirectory, "Assets", "Logos", "nfse.png"));
+        var logoNfse = _options.LogoNFSePath != null ? Helper.GetLogo(_options.LogoNFSePath) : Helper.GetLogo(Path.Combine(AppContext.BaseDirectory, "logos", "nfse.png"));
 
         // Caminhos/valores auxiliares
         int? tpRetIssqn = infDps.valores?.trib?.tribMun?.tpRetISSQN;
@@ -341,7 +341,7 @@ public sealed class DanfeHtmlRenderer
 
     private string? GetLogoMunicipio(MunicipiosIbge.Municipio? municipio)
     {
-        var imageCodigoIbge = Path.Combine(AppContext.BaseDirectory, "Assets", "Logos", $"{municipio?.CodigoIbge}.png");
+        var imageCodigoIbge = Path.Combine(AppContext.BaseDirectory, "logos", $"{municipio?.CodigoIbge}.png");
         if (File.Exists(imageCodigoIbge))
             return Helper.GetLogo(imageCodigoIbge);
 
