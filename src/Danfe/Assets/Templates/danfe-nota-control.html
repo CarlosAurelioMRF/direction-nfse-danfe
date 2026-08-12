@@ -11,10 +11,14 @@
       font-family: {{FONT_FAMILY}}
       font-size: 11px;
       line-height: 1.08;
+      /* O gerador de PDF força margens de página em 0 (MarginSettings), então o "@page
+         margin" acima não tem efeito real — o respiro em volta da nota precisa vir do
+         padding do body mesmo. */
+      padding: 10mm 8mm 6mm 8mm;
     }
     .page {
-      width: 98%;
-      max-width: 98%;
+      width: 100%;
+      max-width: 100%;
       margin: 0 auto;
       position: relative;
     }

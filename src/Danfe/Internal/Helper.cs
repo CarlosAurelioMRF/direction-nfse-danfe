@@ -81,7 +81,7 @@ namespace Direction.NFSe.Danfe
                     AppendWithSeparator(sb, $"Identificador de Responsabilidade Técnica: {serv.infoCompl.idDocTec} \n");
 
                 if (!string.IsNullOrEmpty(serv.infoCompl.xInfComp))
-                    AppendWithSeparator(sb, $"<b>Inf Cont:</b> {serv.infoCompl.xInfComp}");
+                    AppendWithSeparator(sb, serv.infoCompl.xInfComp);
             }
 
             if (incluirNbs && serv.cServ.cNBS != 0)
