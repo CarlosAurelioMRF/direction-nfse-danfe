@@ -133,7 +133,12 @@ public sealed class DanfeHtmlRenderer
         else if (municpioISSQN == null)
             warnings.MunicipioNotFound("infNFSe.cLocIncid");
 
-        var logoBase64 = GetLogoMunicipio(municipioPrestador);
+        // Município emitente (quem está emitindo/carimbando a NFS-e) — usado para a logo
+        // e o nome da prefeitura, e não o município de prestação do serviço (que pode ser
+        // outra cidade, ex.: prestador de Goiânia emitindo para tomador de outro município).
+        var municipioEmitente = MunicipiosIbge.GetMunicipio(infDps.cLocEmi);
+
+        var logoBase64 = GetLogoMunicipio(municipioEmitente);
 
         // Logo da nfse
         var logoNfse = _options.LogoNFSePath != null ? Helper.GetLogo(_options.LogoNFSePath) : Helper.GetLogo(Path.Combine(_basePath, "assets", "logos", "nfse.png"));
@@ -215,8 +220,6 @@ public sealed class DanfeHtmlRenderer
         bool hasIntermediario = infDps.interm != null;
         bool hasDestinatario = infDps.IBSCBS?.dest != null;
 
-        var municipioEmitente = MunicipiosIbge.GetMunicipio(infDps.cLocEmi);
-
         // Monta mapa de placeholders (agora com warnings)
         var map = new Dictionary<string, string>
         {
@@ -232,7 +235,7 @@ public sealed class DanfeHtmlRenderer
             // Logos
             ["{{NFSE_LOGO}}"] = logoNfse ?? TransparentPixelBase64,
             ["{{PREFEITURA_LOGO}}"] = logoBase64 ?? TransparentPixelBase64,
-            ["{{LOGO_NAME}}"] = DanfeFallback.OrDash(municipioPrestador?.LogoName, warnings, fieldName: "LogoName", path: "MunicipiosIbge.GetMunicipio(...).LogoName"),
+            ["{{LOGO_NAME}}"] = DanfeFallback.OrDash(municipioEmitente?.LogoName, warnings, fieldName: "LogoName", path: "MunicipiosIbge.GetMunicipio(cLocEmi).LogoName"),
 
             // Cabeçalho
             ["{{VALIDADE_JURIDICA}}"] = validade,
