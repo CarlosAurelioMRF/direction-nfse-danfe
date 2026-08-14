@@ -234,7 +234,7 @@ namespace Direction.NFSe.Danfe
             return Regex.Replace(html, pattern, "", RegexOptions.Singleline);
         }
 
-        public static string ApplyConditionalSections(string html, bool hasTomador, bool hasIntermediario, bool hasDestinatario = false)
+        public static string ApplyConditionalSections(string html, bool hasTomador, bool hasIntermediario, bool hasDestinatario = false, bool hasLogoEmpresa = false)
         {
             // TOMADOR
             if (hasTomador)
@@ -264,6 +264,14 @@ namespace Direction.NFSe.Danfe
             else
             {
                 html = RemoveBlock(html, "<!-- DESTINATARIO:BEGIN_IDENTIFIED -->", "<!-- DESTINATARIO:END_IDENTIFIED -->");
+            }
+
+            // LOGO DA EMPRESA (opcional, danfe-nota-control.html): só remove o bloco quando
+            // nenhuma logo foi informada; quando informada, os marcadores (comentários HTML)
+            // seguem no lugar mas não têm efeito visual.
+            if (!hasLogoEmpresa)
+            {
+                html = RemoveBlock(html, "<!-- LOGO_EMPRESA:BEGIN -->", "<!-- LOGO_EMPRESA:END -->");
             }
 
             return html;

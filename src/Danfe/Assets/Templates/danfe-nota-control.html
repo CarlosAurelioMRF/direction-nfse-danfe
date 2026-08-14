@@ -51,6 +51,10 @@
     .header-info { font-size: 12px; text-align: center; line-height: 1.12; }
     .header-logo-pref { width: auto; max-width: 80px; height: 80px; object-fit: contain; display: block; margin: 2px auto; }
     .header-logo-nfse { width: auto; max-width: 160px; height: 32px; object-fit: contain; display: block; margin: 2px auto; }
+    .logo-empresa { display: block; max-width: 65px; max-height: 65px; object-fit: contain; }
+    .prest-wrap { width: 100%; table-layout: auto; border-collapse: collapse; }
+    .logo-cell { width: 71px; vertical-align: top; padding: 1px 6px 4px 1px; }
+    .prest-content { vertical-align: top; padding: 0; }
     .qr { width: 100px; height: 100px; display: block; margin: 2px auto; }
     .consulta { font-size: 11px; line-height:12px; text-align: center; font-weight: 700; padding: 2px 4px !important;}
     .no-ident { text-align: center; font-size: 14px; font-weight: 700; padding: 2px 3px !important; border-top: 1px solid #000; }
@@ -181,6 +185,11 @@
         <tr><td class="section-title">IDENTIFICAÇÃO DO PRESTADOR</td></tr>
         <tr>
           <td class="section-body">
+            <table class="prest-wrap"><tr>
+              <!-- LOGO_EMPRESA:BEGIN -->
+              <td class="logo-cell"><img class="logo-empresa" alt="Logo" src="data:image/png;base64,{{LOGO_EMPRESA}}" /></td>
+              <!-- LOGO_EMPRESA:END -->
+              <td class="prest-content">
             <table class="row-line"><tr>
               <td class="w33"><span class="label">CNPJ/CPF/NIF:</span> {{PREST_CNPJ}}</td>
               <td class="w33"><span class="label">Inscrição Municipal:</span> {{PREST_IM}}</td>
@@ -195,6 +204,8 @@
             <div class="field"><span class="label">Cidade:</span> {{PREST_CIDADE}} &nbsp;&nbsp; <span class="label">Estado/Prov./Reg.:</span> {{PREST_UF}} &nbsp;&nbsp; <span class="label">País:</span> {{PREST_PAIS}}</div>
             <div class="field"><span class="label">E-mail:</span> {{PREST_EMAIL}}</div>
             <div class="field"><span class="label">Situação Simples Nacional:</span> {{PREST_SIMPLES}} &nbsp;&nbsp; <span class="label">Regime Apuração:</span> {{PREST_REGIME_SN}} &nbsp;&nbsp; <span class="label">Regime Especial:</span> {{PREST_REGIME_ESP}}</div>
+              </td>
+            </tr></table>
           </td>
         </tr>
 

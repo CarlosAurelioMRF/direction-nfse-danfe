@@ -220,6 +220,9 @@ public sealed class DanfeHtmlRenderer
         bool hasIntermediario = infDps.interm != null;
         bool hasDestinatario = infDps.IBSCBS?.dest != null;
 
+        var logoEmpresaBase64 = string.IsNullOrWhiteSpace(_options.LogoEmpresaBase64) ? null : _options.LogoEmpresaBase64;
+        bool hasLogoEmpresa = logoEmpresaBase64 != null;
+
         // Monta mapa de placeholders (agora com warnings)
         var map = new Dictionary<string, string>
         {
@@ -236,6 +239,8 @@ public sealed class DanfeHtmlRenderer
             ["{{NFSE_LOGO}}"] = logoNfse ?? TransparentPixelBase64,
             ["{{PREFEITURA_LOGO}}"] = logoBase64 ?? TransparentPixelBase64,
             ["{{LOGO_NAME}}"] = DanfeFallback.OrDash(municipioEmitente?.LogoName, warnings, fieldName: "LogoName", path: "MunicipiosIbge.GetMunicipio(cLocEmi).LogoName"),
+            // Logo da empresa prestadora (danfe-nota-control.html), opcional via DanfeOptions.LogoEmpresaBase64.
+            ["{{LOGO_EMPRESA}}"] = logoEmpresaBase64 ?? TransparentPixelBase64,
 
             // Cabeçalho
             ["{{VALIDADE_JURIDICA}}"] = validade,
@@ -375,7 +380,7 @@ public sealed class DanfeHtmlRenderer
         foreach (var kv in BuildIbsCbsMap(inf, infDps, ptBR, warnings))
             map[kv.Key] = kv.Value;
 
-        template = Helper.ApplyConditionalSections(template, hasTomador, hasIntermediario, hasDestinatario);
+        template = Helper.ApplyConditionalSections(template, hasTomador, hasIntermediario, hasDestinatario, hasLogoEmpresa);
 
         // Aplica os replaces
         foreach (var kv in map)

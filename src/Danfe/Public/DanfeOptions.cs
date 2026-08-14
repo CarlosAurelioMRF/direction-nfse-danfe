@@ -46,4 +46,12 @@ public sealed class DanfeOptions
     /// <see cref="SistemaNome"/> e <see cref="SistemaUrl"/> estiverem ambos preenchidos.
     /// </summary>
     public string? SistemaUrl { get; init; }
+
+    /// <summary>
+    /// Logo da empresa prestadora (PNG/JPEG), em base64 (apenas os dados da imagem, sem o
+    /// prefixo "data:image/...;base64,"). Opcional — quando informada, é exibida ao lado dos
+    /// dados do prestador no template <see cref="DanfeModelo.PadraoNotaControl"/>, com
+    /// resolução máxima de 65x65 px (a imagem é redimensionada proporcionalmente para caber).
+    /// </summary>
+    public string? LogoEmpresaBase64 { get; init; }
 }
