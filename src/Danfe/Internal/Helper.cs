@@ -234,7 +234,7 @@ namespace Direction.NFSe.Danfe
             return Regex.Replace(html, pattern, "", RegexOptions.Singleline);
         }
 
-        public static string ApplyConditionalSections(string html, bool hasTomador, bool hasIntermediario, bool hasDestinatario = false, bool hasLogoEmpresa = false)
+        public static string ApplyConditionalSections(string html, bool hasTomador, bool hasIntermediario, bool hasDestinatario = false, bool hasLogoEmpresa = false, bool isDestinatarioProprioTomador = false)
         {
             // TOMADOR
             if (hasTomador)
@@ -259,11 +259,18 @@ namespace Direction.NFSe.Danfe
             // DESTINATÁRIO
             if (hasDestinatario)
             {
+                html = RemoveBlock(html, "<!-- DESTINATARIO:BEGIN_PROPRIO_TOMADOR -->", "<!-- DESTINATARIO:END_PROPRIO_TOMADOR -->");
+                html = RemoveBlock(html, "<!-- DESTINATARIO:BEGIN_NOT_IDENTIFIED -->", "<!-- DESTINATARIO:END_NOT_IDENTIFIED -->");
+            }
+            else if (isDestinatarioProprioTomador)
+            {
+                html = RemoveBlock(html, "<!-- DESTINATARIO:BEGIN_IDENTIFIED -->", "<!-- DESTINATARIO:END_IDENTIFIED -->");
                 html = RemoveBlock(html, "<!-- DESTINATARIO:BEGIN_NOT_IDENTIFIED -->", "<!-- DESTINATARIO:END_NOT_IDENTIFIED -->");
             }
             else
             {
                 html = RemoveBlock(html, "<!-- DESTINATARIO:BEGIN_IDENTIFIED -->", "<!-- DESTINATARIO:END_IDENTIFIED -->");
+                html = RemoveBlock(html, "<!-- DESTINATARIO:BEGIN_PROPRIO_TOMADOR -->", "<!-- DESTINATARIO:END_PROPRIO_TOMADOR -->");
             }
 
             // LOGO DA EMPRESA (opcional, danfe-nota-control.html): só remove o bloco quando

@@ -219,6 +219,7 @@ public sealed class DanfeHtmlRenderer
         bool hasTomador = infDps.toma != null;
         bool hasIntermediario = infDps.interm != null;
         bool hasDestinatario = infDps.IBSCBS?.dest != null;
+        bool isDestinatarioProprioTomador = infDps.IBSCBS?.indDest == 0;
 
         var logoEmpresaBase64 = string.IsNullOrWhiteSpace(_options.LogoEmpresaBase64) ? null : _options.LogoEmpresaBase64;
         bool hasLogoEmpresa = logoEmpresaBase64 != null;
@@ -380,7 +381,7 @@ public sealed class DanfeHtmlRenderer
         foreach (var kv in BuildIbsCbsMap(inf, infDps, ptBR, warnings))
             map[kv.Key] = kv.Value;
 
-        template = Helper.ApplyConditionalSections(template, hasTomador, hasIntermediario, hasDestinatario, hasLogoEmpresa);
+        template = Helper.ApplyConditionalSections(template, hasTomador, hasIntermediario, hasDestinatario, hasLogoEmpresa, isDestinatarioProprioTomador);
 
         // Aplica os replaces
         foreach (var kv in map)
