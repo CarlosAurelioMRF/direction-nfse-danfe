@@ -29,7 +29,7 @@ public sealed class DanfeHtmlRenderer
         var fileName = _options.Modelo switch
         {
             DanfeModelo.PadraoNotaControl => "danfe-nota-control.html",
-            _ => "danfe.html"
+            _ => _options.Versao == DanfeVersao.V1_0 ? "danfe.html" : "danfe-v2.html"
         };
         return Path.Combine(_basePath, "assets", "templates", fileName);
     }
@@ -224,6 +224,19 @@ public sealed class DanfeHtmlRenderer
         var logoEmpresaBase64 = string.IsNullOrWhiteSpace(_options.LogoEmpresaBase64) ? null : _options.LogoEmpresaBase64;
         bool hasLogoEmpresa = logoEmpresaBase64 != null;
 
+        // Totais aproximados dos tributos (Lei nº 12.741/2012) calculados antecipadamente
+        // para poderem ser anexados ao texto de INF_COMPLEMENTARES_V2 (danfe-v2.html) e
+        // também mesclados no mapa mais abaixo para as tags {{TOT_FED}}/{{TOT_EST}}/{{TOT_MUN}}.
+        var totaisTributosMap = BuildTotaisTributosMap(infDps, ptBR, warnings);
+        var totaisAproximadosTexto =
+            $"Totais Aproximados dos Tributos cfe. Lei Nº12.741/2012: Federais: {totaisTributosMap["{{TOT_FED}}"]}; " +
+            $"Estaduais: {totaisTributosMap["{{TOT_EST}}"]}; Municipais: {totaisTributosMap["{{TOT_MUN}}"]};";
+
+        var infComplementaresV2 = Helper.BuildInfComplementaresControl(inf.xOutInf, infDps.serv, infDps.subst);
+        infComplementaresV2 = infComplementaresV2 == "-"
+            ? totaisAproximadosTexto
+            : $"{infComplementaresV2}<br/>{totaisAproximadosTexto}";
+
         // Monta mapa de placeholders (agora com warnings)
         var map = new Dictionary<string, string>
         {
@@ -261,6 +274,13 @@ public sealed class DanfeHtmlRenderer
             ["{{DATA_HORA_EMISSAO_DPS}}"] = dhEmissaoDps?.ToString("dd/MM/yyyy HH:mm:ss") ?? DanfeFallback.OrDash(null, warnings, "dhEmi", "infNFSe.DPS.InfDPS.dhEmi"),
             ["{{DATA_EMISSAO_DPS}}"] = dhEmissaoDps?.ToString("dd/MM/yyyy") ?? DanfeFallback.OrDash(null, warnings, "dhEmi", "infNFSe.DPS.InfDPS.dhEmi"),
 
+            // Cabeçalho (danfe-v2.html): ambiente/situação/finalidade, exibidos com o mesmo
+            // valor bruto do XML (sem tradução), tal como no leiaute de referência da v2.0.
+            ["{{AMBIENTE_GERADOR}}"] = inf.ambGer.ToString(),
+            ["{{TIPO_AMBIENTE}}"] = infDps.tpAmb.ToString(),
+            ["{{SITUACAO_NFSE}}"] = GetDescricaoSituacaoNfse(status),
+            ["{{FINALIDADE_NFSE}}"] = GetDescricaoFinalidade(infDps.IBSCBS?.finNFSe),
+
             // Prestador
             ["{{PREST_SERV}}"] = GetDescricaoEmitente(infDps.tpEmit),
             ["{{EMITENTE_NFSE_RESUMIDO}}"] = GetDescricaoEmitenteCurto(infDps.tpEmit),
@@ -271,6 +291,7 @@ public sealed class DanfeHtmlRenderer
             ["{{PREST_ENDERECO}}"] = DanfeFallback.OrDash(Helper.BuildEndereco(inf.emit?.enderNac), warnings, "Endereço Prestador", "infNFSe.emit.enderNac"),
             ["{{PREST_MUNICIPIO}}"] = DanfeFallback.OrDash($"{inf.xLocEmi} - {inf.emit?.enderNac?.UF}", warnings, "Município/UF Prestador", "infNFSe.xLocEmi | infNFSe.emit.enderNac.UF"),
             ["{{PREST_CEP}}"] = DanfeFallback.OrDash(Helper.FormatCep(inf.emit?.enderNac?.CEP), warnings, "CEP Prestador", "infNFSe.emit.enderNac.CEP"),
+            ["{{PREST_CODIGO_IBGE}}"] = DanfeFallback.OrDash(municipioEmitente != null && municipioEmitente.CodigoIbge > 0 ? municipioEmitente.CodigoIbge.ToString() : null),
             ["{{PREST_FONE}}"] = DanfeFallback.OrDash(Helper.FormatTelefone(infDps.prest?.fone), warnings, "Fone Prestador", "infNFSe.DPS.InfDPS.prest.fone"),
             ["{{PREST_EMAIL}}"] = DanfeFallback.OrDash(infDps.prest?.email, warnings, "Email Prestador", "infNFSe.DPS.InfDPS.prest.email"),
             ["{{PREST_SIMPLES}}"] = GetDescricaoPrestadorSimples(infDps.prest?.regTrib?.opSimpNac),
@@ -359,7 +380,12 @@ public sealed class DanfeHtmlRenderer
             // Inf complementares
             ["{{INF_COMPLEMENTARES}}"] = PrependLinkConsultaNacional(linkConsultaNacional, Helper.BuildInfComplementares(infDps.serv, infDps.subst)),
             ["{{INF_COMPLEMENTARES_CTRL}}"] = PrependLinkConsultaNacional(linkConsultaNacional, Helper.BuildInfComplementaresControl(inf.xOutInf, infDps.serv, infDps.subst)),
-            ["{{INF_COMPLEMENTARES_NOTACONTROL}}"] = AppendLinkConsultaNacionalVermelho(linkConsultaNacional, Helper.BuildInfComplementaresControl(inf.xOutInf, infDps.serv, infDps.subst))
+            ["{{INF_COMPLEMENTARES_NOTACONTROL}}"] = AppendLinkConsultaNacionalVermelho(linkConsultaNacional, Helper.BuildInfComplementaresControl(inf.xOutInf, infDps.serv, infDps.subst)),
+            // Usado apenas pelo danfe-v2.html: informações complementares incluindo
+            // infNFSe.xOutInf e os totais aproximados dos tributos (Lei nº 12.741/2012), mas
+            // sem o link de consulta pública nacional (a pedido, para não duplicar informação
+            // já presente em outro ponto do leiaute v2.0).
+            ["{{INF_COMPLEMENTARES_V2}}"] = infComplementaresV2
         };
         // Tomador (condicional)
         foreach (var kv in BuildTomadorMap(infDps, warnings))
@@ -373,8 +399,8 @@ public sealed class DanfeHtmlRenderer
         foreach (var kv in BuildDestinatarioMap(infDps, warnings))
             map[kv.Key] = kv.Value;
 
-        // Totais tributos (condicional)
-        foreach (var kv in BuildTotaisTributosMap(infDps, ptBR, warnings))
+        // Totais tributos (já calculados acima, antes do mapa principal)
+        foreach (var kv in totaisTributosMap)
             map[kv.Key] = kv.Value;
 
         // IBS/CBS (reforma tributária)
@@ -391,6 +417,7 @@ public sealed class DanfeHtmlRenderer
                 kv.Key == "{{INF_COMPLEMENTARES}}" ||
                 kv.Key == "{{INF_COMPLEMENTARES_CTRL}}" ||
                 kv.Key == "{{INF_COMPLEMENTARES_NOTACONTROL}}" ||
+                kv.Key == "{{INF_COMPLEMENTARES_V2}}" ||
                 kv.Key == "{{LOGO_NAME}}" ||
                 kv.Key == "{{PREFEITURA_INFO}}" ||
                 kv.Key == "{{RODAPE_SISTEMA}}" ||
@@ -494,6 +521,8 @@ public sealed class DanfeHtmlRenderer
                 "CEP Tomador",
                 "infNFSe.DPS.InfDPS.toma.end.endNac.CEP"),
 
+            ["{{TOMA_CODIGO_IBGE}}"] = DanfeFallback.OrDash(tomaMun != null && tomaMun.CodigoIbge > 0 ? tomaMun.CodigoIbge.ToString() : null),
+
             ["{{TOMA_CMUN}}"] = ResolveMunicipioNomeComUf(
                 infDps.toma.end?.endNac?.cMun,
                 warnings,
@@ -566,6 +595,8 @@ public sealed class DanfeHtmlRenderer
                 "CEP Intermediário",
                 "infNFSe.DPS.InfDPS.interm.end.endNac.CEP"),
 
+            ["{{INTER_CODIGO_IBGE}}"] = DanfeFallback.OrDash(interMun != null && interMun.CodigoIbge > 0 ? interMun.CodigoIbge.ToString() : null),
+
             ["{{INTER_CMUN}}"] = ResolveMunicipioNomeComUf(
                 infDps.interm.end?.endNac?.cMun,
                 warnings,
@@ -632,6 +663,8 @@ public sealed class DanfeHtmlRenderer
                 warnings,
                 "CEP Destinatário",
                 "infNFSe.DPS.InfDPS.IBSCBS.dest.end.CEP"),
+
+            ["{{DEST_CODIGO_IBGE}}"] = DanfeFallback.OrDash(destMun != null && destMun.CodigoIbge > 0 ? destMun.CodigoIbge.ToString() : null),
 
             ["{{DEST_CMUN}}"] = ResolveMunicipioNomeComUf(
                 dest.end?.endNac?.cMun,
@@ -703,7 +736,9 @@ public sealed class DanfeHtmlRenderer
 
         var codIndOp = DanfeFallback.OrDash(dpsIbs?.cIndOp);
         var classTrib = DanfeFallback.OrDash(gIbsCbs?.cClassTrib);
+        var cstCodigo = DanfeFallback.OrDash(gIbsCbs?.CST);
         var sitTrib = GetDescricaoCSTIBSCBS(gIbsCbs?.CST);
+        var codIbgeIncid = DanfeFallback.OrDash(nfseIbs?.cLocalidadeIncid);
         var munIncid = DanfeFallback.OrDash(municipioIncidIbs?.NomeComUf ?? nfseIbs?.xLocalidadeIncid);
         var tipoOperacao = DanfeFallback.OrDash(dpsIbs?.tpOper);
         var enteGov = DanfeFallback.OrDash(dpsIbs?.tpEnteGov);
@@ -734,16 +769,27 @@ public sealed class DanfeHtmlRenderer
         var totLiquido = DanfeFallback.OrCurrency(inf.valores?.vLiq, ptBR, warnings, "vLiq", "infNFSe.valores.vLiq");
         var totNf = DanfeFallback.OrCurrency(nfseIbs?.totCIBS?.vTotNF, ptBR, warnings, "vTotNF", "infNFSe.IBSCBS.totCIBS.vTotNF");
 
+        // Total do IBS/CBS: soma dos totalizadores de IBS e CBS (sem tag própria no XML —
+        // vTotNF já é o total final da NFS-e, incluindo o valor da operação).
+        decimal vTotalIbsCbs = (nfseIbs?.totCIBS?.gIBS?.vIBSTot ?? 0M) + (nfseIbs?.totCIBS?.gCBS?.vCBS ?? 0M);
+        var totIbsCbs = vTotalIbsCbs.ToString("C", ptBR);
+
         return new Dictionary<string, string>
         {
             ["{{IBS_COD_IND_OP}}"] = codIndOp,
             ["{{IBSCBS_CINDOP}}"] = codIndOp,
             ["{{IBS_CLASS_TRIB}}"] = classTrib,
             ["{{IBSCBS_CCLASSTRIB}}"] = classTrib,
+            ["{{IBS_CST}}"] = cstCodigo,
+            ["{{IBSCBS_CST}}"] = cstCodigo,
             ["{{IBS_SIT_TRIB}}"] = sitTrib,
             ["{{IBSCBS_SITUACAO}}"] = sitTrib,
+            ["{{IBS_COD_IBGE_INCID}}"] = codIbgeIncid,
+            ["{{IBSCBS_COD_IBGE_INCID}}"] = codIbgeIncid,
             ["{{IBS_MUN_INCID}}"] = munIncid,
             ["{{IBSCBS_MUN_INCID}}"] = munIncid,
+            ["{{IBS_TOTAL_IBSCBS}}"] = totIbsCbs,
+            ["{{IBSCBS_TOTAL_IBSCBS}}"] = totIbsCbs,
             ["{{IBS_TIPO_OPERACAO}}"] = tipoOperacao,
             ["{{IBSCBS_TPOPER}}"] = tipoOperacao,
             ["{{IBS_ENTE_GOV}}"] = enteGov,
@@ -1044,6 +1090,38 @@ public sealed class DanfeHtmlRenderer
                 return "Não Incidência";
             default:
                 return "";
+        }
+    }
+
+    // Usado pelo campo "Situação da NFS-e" (danfe-v2.html): reflete o mesmo status já
+    // utilizado para as faixas diagonais de CANCELADA/SUBSTITUÍDA.
+    private string GetDescricaoSituacaoNfse(DanfeStatus status)
+    {
+        switch (status)
+        {
+            case DanfeStatus.Cancelada:
+                return "NFS-e cancelada";
+            case DanfeStatus.Substituida:
+                return "NFS-e substituída";
+            default:
+                return "NFS-e gerada";
+        }
+    }
+
+    // Usado pelo campo "Finalidade" (danfe-v2.html), a partir de infNFSe.DPS.InfDPS.IBSCBS.finNFSe.
+    private string GetDescricaoFinalidade(int? finNFSe)
+    {
+        switch (finNFSe)
+        {
+            case 0:
+            case 1:
+                return "NFS-e regular";
+            case 2:
+                return "NFS-e de ajuste";
+            case 3:
+                return "NFS-e de substituição";
+            default:
+                return "-";
         }
     }
 

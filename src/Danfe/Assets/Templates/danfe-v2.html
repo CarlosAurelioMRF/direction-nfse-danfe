@@ -1,0 +1,376 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>DANFSe</title>
+  <style>
+    @page { size: A4; margin: 5mm; }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; background: #fff; color: #000; }
+    body {
+      font-family: {{FONT_FAMILY}}
+      font-size: {{FONT_SIZE}}
+      line-height: 1.1;
+      /* O gerador de PDF força margens de página em 0 (MarginSettings), então o "@page
+         margin" acima não tem efeito real — o respiro em volta da nota precisa vir do
+         padding do body mesmo. */
+      padding: 8mm 8mm 6mm 8mm;
+    }
+    .page { width: 100%; max-width: 100%; margin: 0 auto; position: relative; }
+    table { border-collapse: collapse; border-spacing: 0; }
+    .master { width: 100%; table-layout: fixed; border: 1.5px solid #000; }
+    .master > tbody > tr > td { padding: 0; vertical-align: top; }
+    .box { width: 100%; border-collapse: collapse; table-layout: fixed; }
+    .box td { padding: 2px 4px; vertical-align: top; }
+    .border-top { border-top: 1px solid #000; }
+    .border-right { border-right: 1px solid #000; }
+    .border-left { border-left: 1px solid #000; }
+    .section-title {
+      padding: 3px 5px !important;
+      font-size: {{FONT_SIZE_HEADER}}
+      font-weight: 700;
+      text-transform: uppercase;
+      border-top: 1px solid #000;
+      background: #eee;
+    }
+    .section-body { padding: 2px 4px 5px 4px !important; }
+    .label { font-weight: 700; font-size: {{FONT_SIZE}} }
+    .value { margin-top: 1px; }
+    .no-ident { text-align: center; font-size: {{FONT_SIZE_HEADER}} font-weight: 700; padding: 3px 4px !important; border-top: 1px solid #000; }
+    .row-line { width: 100%; table-layout: fixed; }
+    .row-line td { padding: 2px 4px; vertical-align: top; }
+    .header-logo { width: auto; max-width: 180px; height: 34px; object-fit: contain; display: block; }
+    .title-main { font-size: 15px; font-weight: 700; text-align: center; line-height: 1.15; }
+    .validade { font-size: 12px; font-weight: 700; color: #c00000; text-align: center; margin-top: 2px; }
+    .header-info { font-size: {{FONT_SIZE}} text-align: right; line-height: 1.35; }
+    .qr { width: 90px; height: 90px; display: block; margin: 0 auto; }
+    .qr-caption { font-size: {{FONT_SIZE_QRCODE}} text-align: left; margin-top: 4px; }
+    .info-comp { min-height: 60px; padding: 4px 5px 12px 5px !important; font-size: {{FONT_SIZE}} line-height: 1.2; overflow-wrap: anywhere; }
+    .nowrap { white-space: nowrap; }
+    .w20 { width: 20%; } .w25 { width: 25%; } .w30 { width: 30%; } .w33 { width: 33.333%; }
+    .w34 { width: 34%; } .w40 { width: 40%; } .w50 { width: 50%; } .w60 { width: 60%; }
+    @media print {
+      html, body { width: 100%; }
+      .page { max-width: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    {{NFSE_CANCELADA_DIV}}
+    {{NFSE_SUBSTITUIDA_DIV}}
+
+    <table class="master">
+      <tbody>
+        <!-- CABEÇALHO -->
+        <tr>
+          <td>
+            <table class="box">
+              <tr>
+                <td style="width: 22%; vertical-align: middle">
+                  <img class="header-logo" alt="NFS-e" src="data:image/png;base64,{{NFSE_LOGO}}" />
+                </td>
+                <td style="width: 48%; vertical-align: middle" class="border-left">
+                  <div class="title-main">DANFSe v2.0</div>
+                  <div class="title-main">Documento Auxiliar da NFS-e</div>
+                  <div class="validade">{{VALIDADE_JURIDICA}}</div>
+                </td>
+                <td style="width: 30%; vertical-align: middle" class="border-left">
+                  <div class="header-info">
+                    <span class="label">Município:</span> {{PREST_MUNICIPIO}}<br />
+                    <span class="label">Ambiente Gerador:</span> {{AMBIENTE_GERADOR}}<br />
+                    <span class="label">Tipo de Ambiente:</span> {{TIPO_AMBIENTE}}
+                  </div>
+                </td>
+              </tr>
+            </table>
+          </td>
+        </tr>
+
+        <!-- CHAVE DE ACESSO / IDENTIFICAÇÃO DA NFS-e / QRCODE -->
+        <tr><td class="section-title">Chave de Acesso da NFS-e</td></tr>
+        <tr>
+          <td class="border-top">
+            <table class="box">
+              <tr>
+                <td style="width: 78%; padding: 0" class="border-right">
+                  <div class="field" style="padding: 2px 4px; overflow-wrap: anywhere">{{CHAVE_ACESSO}}</div>
+                  <table class="box border-top">
+                    <tr>
+                      <td class="w33 border-right">
+                        <div class="label">Número da NFS-e</div>
+                        <div class="value">{{NUMERO_NFSE}}</div>
+                      </td>
+                      <td class="w33 border-right">
+                        <div class="label">Competência da NFS-e</div>
+                        <div class="value">{{COMPETENCIA}}</div>
+                      </td>
+                      <td class="w34">
+                        <div class="label">Data e Hora da Emissão da NFS-e</div>
+                        <div class="value">{{DATA_HORA_EMISSAO}}</div>
+                      </td>
+                    </tr>
+                  </table>
+                  <table class="box border-top">
+                    <tr>
+                      <td class="w33 border-right">
+                        <div class="label">Número da DPS</div>
+                        <div class="value">{{NUMERO_DPS}}</div>
+                      </td>
+                      <td class="w33 border-right">
+                        <div class="label">Série da DPS</div>
+                        <div class="value">{{SERIE_DPS}}</div>
+                      </td>
+                      <td class="w34">
+                        <div class="label">Data e Hora da Emissão da DPS</div>
+                        <div class="value">{{DATA_HORA_EMISSAO_DPS}}</div>
+                      </td>
+                    </tr>
+                  </table>
+                  <table class="box border-top">
+                    <tr>
+                      <td class="w33 border-right">
+                        <div class="label">Emitente da NFS-e</div>
+                        <div class="value">{{EMITENTE_NFSE_RESUMIDO}}</div>
+                      </td>
+                      <td class="w33 border-right">
+                        <div class="label">Situação da NFS-e</div>
+                        <div class="value">{{SITUACAO_NFSE}}</div>
+                      </td>
+                      <td class="w34">
+                        <div class="label">Finalidade</div>
+                        <div class="value">{{FINALIDADE_NFSE}}</div>
+                      </td>
+                    </tr>
+                  </table>
+                </td>
+                <td style="width: 22%; vertical-align: top; padding: 6px">
+                  <img class="qr" alt="QR Code" src="{{QRCODE_SRC}}" />
+                  <div class="qr-caption">
+                    A autenticidade desta NFS-e pode ser verificada pela leitura deste código QR ou pela consulta da
+                    chave de acesso no portal nacional da NFS-e
+                  </div>
+                </td>
+              </tr>
+            </table>
+          </td>
+        </tr>
+
+        <!-- PRESTADOR / FORNECEDOR -->
+        <tr>
+          <td class="section-body border-top">
+            <table class="row-line"><tr>
+              <td class="w25"><span class="label">Prestador / Fornecedor</span></td>
+              <td class="w25"><span class="label">CNPJ / CPF / NIF</span><br />{{PREST_CNPJ}}</td>
+              <td class="w25"><span class="label">Indicador Municipal (Inscrição)</span><br />{{PREST_IM}}</td>
+              <td class="w25"><span class="label">Telefone</span><br />{{PREST_FONE}}</td>
+            </tr></table>
+            <table class="row-line" style="margin-top: 4px"><tr>
+              <td class="w50"><span class="label">Nome / Nome Empresarial</span><br />{{PREST_RAZAO}}</td>
+              <td class="w25"><span class="label">Município / Sigla UF</span><br />{{PREST_MUNICIPIO}}</td>
+              <td class="w25"><span class="label">Código IBGE / CEP</span><br />{{PREST_CODIGO_IBGE}} / {{PREST_CEP}}</td>
+            </tr></table>
+            <table class="row-line" style="margin-top: 4px"><tr>
+              <td class="w60"><span class="label">Endereço</span><br />{{PREST_ENDERECO}}</td>
+              <td class="w40"><span class="label">E-mail</span><br />{{PREST_EMAIL}}</td>
+            </tr></table>
+            <table class="row-line" style="margin-top: 4px"><tr>
+              <td class="w50"><span class="label">Simples Nacional na Data de Competência</span><br />{{PREST_SIMPLES}}</td>
+              <td class="w50"><span class="label">Regime de Apuração Tributária pelo SN</span><br />{{PREST_REGIME_SN}}</td>
+            </tr></table>
+          </td>
+        </tr>
+
+        <!-- TOMADOR:BEGIN_NOT_IDENTIFIED -->
+        <tr><td class="no-ident">TOMADOR DO SERVIÇO NÃO IDENTIFICADO NA NFS-E</td></tr>
+        <!-- TOMADOR:END_NOT_IDENTIFIED -->
+
+        <!-- TOMADOR:BEGIN_IDENTIFIED -->
+        <tr>
+          <td class="section-body border-top">
+            <table class="row-line"><tr>
+              <td class="w25"><span class="label">Tomador / Adquirente</span></td>
+              <td class="w25"><span class="label">CNPJ / CPF / NIF</span><br />{{TOMA_CNPJ}}</td>
+              <td class="w25"><span class="label">Indicador Municipal (Inscrição)</span><br />{{TOMA_IM}}</td>
+              <td class="w25"><span class="label">Telefone</span><br />{{TOMA_FONE}}</td>
+            </tr></table>
+            <table class="row-line" style="margin-top: 4px"><tr>
+              <td class="w50"><span class="label">Nome / Nome Empresarial</span><br />{{TOMA_RAZAO}}</td>
+              <td class="w25"><span class="label">Município / Sigla UF</span><br />{{TOMA_CMUN}}</td>
+              <td class="w25"><span class="label">Código IBGE / CEP</span><br />{{TOMA_CODIGO_IBGE}} / {{TOMA_CEP}}</td>
+            </tr></table>
+            <table class="row-line" style="margin-top: 4px"><tr>
+              <td class="w60"><span class="label">Endereço</span><br />{{TOMA_ENDERECO}}</td>
+              <td class="w40"><span class="label">E-mail</span><br />{{TOMA_EMAIL}}</td>
+            </tr></table>
+          </td>
+        </tr>
+        <!-- TOMADOR:END_IDENTIFIED -->
+
+        <!-- DESTINATARIO:BEGIN_PROPRIO_TOMADOR -->
+        <tr><td class="no-ident">O DESTINATÁRIO É O PRÓPRIO TOMADOR/ADQUIRENTE DA OPERAÇÃO</td></tr>
+        <!-- DESTINATARIO:END_PROPRIO_TOMADOR -->
+
+        <!-- DESTINATARIO:BEGIN_NOT_IDENTIFIED -->
+        <tr><td class="no-ident">DESTINATÁRIO DA OPERAÇÃO NÃO IDENTIFICADO NA NFS-E</td></tr>
+        <!-- DESTINATARIO:END_NOT_IDENTIFIED -->
+
+        <!-- DESTINATARIO:BEGIN_IDENTIFIED -->
+        <tr>
+          <td class="section-body border-top">
+            <table class="row-line"><tr>
+              <td class="w25"><span class="label">Destinatário</span></td>
+              <td class="w25"><span class="label">CNPJ / CPF / NIF</span><br />{{DEST_CNPJ}}</td>
+              <td class="w25"><span class="label">Telefone</span><br />{{DEST_FONE}}</td>
+              <td class="w25"><span class="label">Código IBGE / CEP</span><br />{{DEST_CODIGO_IBGE}} / {{DEST_CEP}}</td>
+            </tr></table>
+            <table class="row-line" style="margin-top: 4px"><tr>
+              <td class="w50"><span class="label">Nome / Nome Empresarial</span><br />{{DEST_RAZAO}}</td>
+              <td class="w50"><span class="label">Município / Sigla UF</span><br />{{DEST_CMUN}}</td>
+            </tr></table>
+            <table class="row-line" style="margin-top: 4px"><tr>
+              <td class="w60"><span class="label">Endereço</span><br />{{DEST_ENDERECO}}</td>
+              <td class="w40"><span class="label">E-mail</span><br />{{DEST_EMAIL}}</td>
+            </tr></table>
+          </td>
+        </tr>
+        <!-- DESTINATARIO:END_IDENTIFIED -->
+
+        <!-- INTERMEDIARIO:BEGIN_NOT_IDENTIFIED -->
+        <tr><td class="no-ident">INTERMEDIÁRIO DA OPERAÇÃO NÃO IDENTIFICADO NA NFS-E</td></tr>
+        <!-- INTERMEDIARIO:END_NOT_IDENTIFIED -->
+
+        <!-- INTERMEDIARIO:BEGIN_IDENTIFIED -->
+        <tr>
+          <td class="section-body border-top">
+            <table class="row-line"><tr>
+              <td class="w25"><span class="label">Intermediário</span></td>
+              <td class="w25"><span class="label">CNPJ / CPF / NIF</span><br />{{INTER_CNPJ}}</td>
+              <td class="w25"><span class="label">Indicador Municipal (Inscrição)</span><br />{{INTER_IM}}</td>
+              <td class="w25"><span class="label">Telefone</span><br />{{INTER_FONE}}</td>
+            </tr></table>
+            <table class="row-line" style="margin-top: 4px"><tr>
+              <td class="w50"><span class="label">Nome / Nome Empresarial</span><br />{{INTER_RAZAO}}</td>
+              <td class="w25"><span class="label">Município / Sigla UF</span><br />{{INTER_CMUN}}</td>
+              <td class="w25"><span class="label">Código IBGE / CEP</span><br />{{INTER_CODIGO_IBGE}} / {{INTER_CEP}}</td>
+            </tr></table>
+            <table class="row-line" style="margin-top: 4px"><tr>
+              <td class="w60"><span class="label">Endereço</span><br />{{INTER_ENDERECO}}</td>
+              <td class="w40"><span class="label">E-mail</span><br />{{INTER_EMAIL}}</td>
+            </tr></table>
+          </td>
+        </tr>
+        <!-- INTERMEDIARIO:END_IDENTIFIED -->
+
+        <!-- SERVIÇO PRESTADO -->
+        <tr><td class="section-title">Serviço Prestado</td></tr>
+        <tr>
+          <td class="section-body">
+            <table class="row-line"><tr>
+              <td class="w25"><span class="label">Código de Tributação Nacional</span><br />{{SERV_CTRIBNAC}}</td>
+              <td class="w25"><span class="label">Código de Tributação Municipal</span><br />{{SERV_CTRIBMUN}}</td>
+              <td class="w25"><span class="label">Código da NBS</span><br />{{SERV_NBS_FMT}}</td>
+              <td class="w25"><span class="label">Local da Prestação / Sigla UF / País</span><br />{{SERV_LOCAL}} / {{SERV_PAIS}}</td>
+            </tr></table>
+            <div class="field" style="margin-top: 4px">
+              <span class="label">Descrição do Serviço</span><br />
+              {{SERV_DESC_HTML}}
+            </div>
+          </td>
+        </tr>
+
+        <!-- TRIBUTAÇÃO MUNICIPAL (ISSQN) -->
+        <tr><td class="section-title">Tributação Municipal (ISSQN)</td></tr>
+        <tr>
+          <td class="section-body">
+            <table class="row-line"><tr>
+              <td class="w33"><span class="label">Tipo de Tributação do ISSQN</span><br />{{ISS_TRIBUTACAO}}</td>
+              <td class="w33"><span class="label">Município / Sigla UF / País de Incidência do ISSQN</span><br />{{ISS_MUN_INC}} / {{ISS_PAIS}}</td>
+              <td class="w34"><span class="label">Regime Especial de Tributação do ISSQN</span><br />{{ISS_REGIME}}</td>
+            </tr></table>
+            <table class="row-line" style="margin-top: 4px"><tr>
+              <td class="w33"><span class="label">Tipo de Imunidade do ISSQN</span><br />{{ISS_OPERACAO}}</td>
+              <td class="w33"><span class="label">Suspensão da Exigibilidade do ISSQN</span><br />{{ISS_SUSPENSAO}}</td>
+              <td class="w34"><span class="label">Número Processo Suspensão</span><br />{{ISS_PROCESSO}}</td>
+            </tr></table>
+            <table class="row-line" style="margin-top: 4px"><tr>
+              <td class="w25"><span class="label">BC ISSQN</span><br />{{ISS_BC}}</td>
+              <td class="w25"><span class="label">Alíquota Aplicada</span><br />{{ISS_ALIQ}}</td>
+              <td class="w25"><span class="label">Retenção do ISSQN</span><br />{{ISS_RETENCAO}}</td>
+              <td class="w25"><span class="label">ISSQN Apurado</span><br />{{ISS_APURADO}}</td>
+            </tr></table>
+          </td>
+        </tr>
+
+        <!-- TRIBUTAÇÃO FEDERAL (EXCETO CBS) -->
+        <tr><td class="section-title">Tributação Federal (exceto CBS)</td></tr>
+        <tr>
+          <td class="section-body">
+            <table class="row-line"><tr>
+              <td class="w33"><span class="label">IRRF</span><br />{{FED_IRRF}}</td>
+              <td class="w33"><span class="label">Contribuição Previdenciária &ndash; Retida</span><br />{{FED_CP}}</td>
+              <td class="w34"><span class="label">Contribuições Sociais &ndash; Retidas</span><br />{{FED_CSLL}}</td>
+            </tr></table>
+            <table class="row-line" style="margin-top: 4px"><tr>
+              <td class="w33"><span class="label">PIS &ndash; Débito Apuração Própria</span><br />{{FED_PIS}}</td>
+              <td class="w33"><span class="label">COFINS &ndash; Débito Apuração Própria</span><br />{{FED_COFINS}}</td>
+              <td class="w34"><span class="label">Descrição Contrib. Sociais &ndash; Retidas</span><br />{{FED_RET_PISCOFINSCSLL}}</td>
+            </tr></table>
+          </td>
+        </tr>
+
+        <!-- TRIBUTAÇÃO IBS / CBS -->
+        <tr><td class="section-title">Tributação IBS / CBS</td></tr>
+        <tr>
+          <td class="section-body">
+            <table class="row-line"><tr>
+              <td class="w40"><span class="label">CST / cClassTrib</span><br />{{IBSCBS_CST}} / {{IBSCBS_CCLASSTRIB}} ({{IBSCBS_SITUACAO}})</td>
+              <td class="w60"><span class="label">Indicador de Operação / Código IBGE Incidência / Município Incidência / Sigla UF</span><br />{{IBSCBS_CINDOP}} / {{IBSCBS_COD_IBGE_INCID}} / {{IBSCBS_MUN_INCID}}</td>
+            </tr></table>
+            <table class="row-line" style="margin-top: 4px"><tr>
+              <td class="w25"><span class="label">Exclusões e Reduções da Base de Cálculo</span><br />{{ISS_APURADO}}</td>
+              <td class="w25"><span class="label">Base de Cálculo Após Exclusões e Reduções</span><br />{{IBSCBS_VBC}}</td>
+              <td class="w25"><span class="label">Red. Alíquota IBS UF / IBS MUN / CBS</span><br />{{IBSCBS_PREDALIQIBSUF}} / {{IBSCBS_PREDALIQIBSMUN}} / {{IBSCBS_PREDALIQCBS}}</td>
+              <td class="w25"><span class="label">Alíquota &ndash; IBS UF / IBS MUN</span><br />{{IBSCBS_PIBSUF}} / {{IBSCBS_PIBSMUN}}</td>
+            </tr></table>
+            <table class="row-line" style="margin-top: 4px"><tr>
+              <td class="w20"><span class="label">Aliq. Efetiva Municipal &ndash; IBS</span><br />{{IBSCBS_PALIQEFETIBSMUN}}</td>
+              <td class="w20"><span class="label">Valor Apurado Municipal &ndash; IBS</span><br />{{IBSCBS_VIBSMUN}}</td>
+              <td class="w20"><span class="label">Aliq. Efetiva Estadual &ndash; IBS</span><br />{{IBSCBS_PALIQEFETIBSUF}}</td>
+              <td class="w20"><span class="label">Valor Apurado Estadual &ndash; IBS</span><br />{{IBSCBS_VIBSUF}}</td>
+              <td class="w20"><span class="label">Valor Total Apurado &ndash; IBS</span><br />{{IBS_TOT_IBS}}</td>
+            </tr></table>
+            <table class="row-line" style="margin-top: 4px"><tr>
+              <td class="w33"><span class="label">Alíquota &ndash; CBS</span><br />{{IBSCBS_PCBS}}</td>
+              <td class="w33"><span class="label">Alíquota Efetiva &ndash; CBS</span><br />{{IBSCBS_PALIQEFETCBS}}</td>
+              <td class="w34"><span class="label">Valor Total Apuração &ndash; CBS</span><br />{{IBS_TOT_CBS}}</td>
+            </tr></table>
+          </td>
+        </tr>
+
+        <!-- VALOR TOTAL DA NFS-E -->
+        <tr><td class="section-title">Valor Total da NFS-e</td></tr>
+        <tr>
+          <td class="section-body">
+            <table class="row-line"><tr>
+              <td class="w33"><span class="label">Valor da Operação / Serviço</span><br />{{VALOR_SERVICO}}</td>
+              <td class="w33"><span class="label">Desconto Incondicionado</span><br />{{DESC_INCOND}}</td>
+              <td class="w34"><span class="label">Desconto Condicionado</span><br />{{DESC_COND}}</td>
+            </tr></table>
+            <table class="row-line" style="margin-top: 4px"><tr>
+              <td class="w25"><span class="label">Total das Retenções (ISSQN / Federais)</span><br />{{IBSCBS_TOTAL_RETENCAO}}</td>
+              <td class="w25"><span class="label">Valor Líquido da NFS-e</span><br />{{VALOR_LIQUIDO}}</td>
+              <td class="w25"><span class="label">Total do IBS/CBS</span><br />{{IBSCBS_TOTAL_IBSCBS}}</td>
+              <td class="w25"><span class="label">Valor Líquido da NFS-e + IBS/CBS</span><br /><span class="label">{{IBSCBS_TOTAL_NF}}</span></td>
+            </tr></table>
+          </td>
+        </tr>
+
+        <!-- INFORMAÇÕES COMPLEMENTARES -->
+        <tr><td class="section-title">Informações Complementares</td></tr>
+        <tr><td class="info-comp">{{INF_COMPLEMENTARES_V2}}</td></tr>
+      </tbody>
+    </table>
+  </div>
+</body>
+</html>

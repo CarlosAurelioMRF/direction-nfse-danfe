@@ -34,6 +34,12 @@ public sealed class DanfeOptions
     public DanfeModelo Modelo { get; init; } = DanfeModelo.Padrao;
 
     /// <summary>
+    /// Versão do leiaute do DANFSe (default: <see cref="DanfeVersao.V2_0"/>). Aplica-se apenas
+    /// quando <see cref="Modelo"/> for <see cref="DanfeModelo.Padrao"/>.
+    /// </summary>
+    public DanfeVersao Versao { get; init; } = DanfeVersao.V2_0;
+
+    /// <summary>
     /// Nome do sistema exibido no rodapé do template <see cref="DanfeModelo.PadraoNotaControl"/>
     /// (ex.: "Core - Emissão de Nota Fiscal"). O rodapé só é exibido quando
     /// <see cref="SistemaNome"/> e <see cref="SistemaUrl"/> estiverem ambos preenchidos.
