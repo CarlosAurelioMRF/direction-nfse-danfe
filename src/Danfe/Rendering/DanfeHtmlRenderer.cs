@@ -229,7 +229,7 @@ public sealed class DanfeHtmlRenderer
         // também mesclados no mapa mais abaixo para as tags {{TOT_FED}}/{{TOT_EST}}/{{TOT_MUN}}.
         var totaisTributosMap = BuildTotaisTributosMap(infDps, ptBR, warnings);
         var totaisAproximadosTexto =
-            $"Totais Aproximados dos Tributos cfe. Lei Nº12.741/2012: Federais: {totaisTributosMap["{{TOT_FED}}"]}; " +
+            $"Totais aproximados dos Tributos cfe. Lei n° 12.741/2012: Federais: {totaisTributosMap["{{TOT_FED}}"]}; " +
             $"Estaduais: {totaisTributosMap["{{TOT_EST}}"]}; Municipais: {totaisTributosMap["{{TOT_MUN}}"]};";
 
         var infComplementaresV2 = Helper.BuildInfComplementaresControl(inf.xOutInf, infDps.serv, infDps.subst);
@@ -245,8 +245,14 @@ public sealed class DanfeHtmlRenderer
             // Substituída
             ["{{NFSE_SUBSTITUIDA_DIV}}"] = substituidaDiv,
             // Fonts
-            ["{{FONT_FAMILY}}"] = _options.FontFamily ?? "Verdana, Helvetica, sans-serif;",
-            ["{{FONT_SIZE}}"] = _options.FontSize ?? "12px;",
+            // O leiaute v2.0 segue a tipografia do DANFSe do portal nacional (Arial), diferente
+            // do padrão histórico (Verdana) usado pelo leiaute v1.0/nota-control.
+            ["{{FONT_FAMILY}}"] = _options.FontFamily ?? (_options.Versao == DanfeVersao.V2_0 && _options.Modelo == DanfeModelo.Padrao
+                ? "Arial, Helvetica, sans-serif;"
+                : "Verdana, Helvetica, sans-serif;"),
+            ["{{FONT_SIZE}}"] = _options.FontSize ?? (_options.Versao == DanfeVersao.V2_0 && _options.Modelo == DanfeModelo.Padrao
+                ? "11px;"
+                : "12px;"),
             ["{{FONT_SIZE_HEADER}}"] = _options.FontSize ?? "13px;",
             ["{{FONT_SIZE_QRCODE}}"] = _options.FontSize ?? "11px;",
             // Logos
@@ -326,6 +332,14 @@ public sealed class DanfeHtmlRenderer
             ["{{SERV_CTRIBNAC_COD}}"] = DanfeFallback.OrDash(cTribNacFormatado, warnings, "Código Tributo Nacional", "infNFSe.DPS.InfDPS.serv.cServ.cTribNac"),
             ["{{SERV_CTRIBNAC_CODIGO}}"] = DanfeFallback.OrDash(cTribNacFormatado, warnings, "Código Tributo Nacional", "infNFSe.DPS.InfDPS.serv.cServ.cTribNac"),
             ["{{SERV_CTRIBMUN}}"] = DanfeFallback.OrDash(descricaoTributoMunicipal, warnings, "Descrição Tributo Municipal", "infNFSe.DPS.InfDPS.serv.cServ.cTribMun | infNFSe.xTribMun").Limit(80),
+            // Usado apenas pelo danfe-v2.html: código nacional/municipal combinado em um só
+            // campo (só os códigos, sem descrição), no mesmo formato do DANFSe do portal
+            // nacional (ex.: "08.02.01 / -").
+            ["{{SERV_CTRIBNAC_MUN}}"] = $"{cTribNacFormatado} / {(string.IsNullOrWhiteSpace(cTribMun) ? "-" : cTribMun)}",
+            // Usado apenas pelo danfe-v2.html: texto descritivo da tributação nacional
+            // (infNFSe.xTribNac), exibido sem rótulo logo abaixo dos códigos, como no DANFSe
+            // do portal nacional.
+            ["{{SERV_XTRIBNAC}}"] = DanfeFallback.OrDash(xTribNac),
             // xTribMun já vem com o código do tributo municipal embutido no texto (ex.: "01.07 - Suporte técnico...");
             // ao contrário de descricaoTributoMunicipal, não reprefixa com cTribMun para evitar duplicar o código.
             ["{{SERV_ATIV_MUN}}"] = DanfeFallback.OrDash(xTribMun, warnings, "Atividade Municipal", "infNFSe.xTribMun").Limit(80),
@@ -1100,11 +1114,11 @@ public sealed class DanfeHtmlRenderer
         switch (status)
         {
             case DanfeStatus.Cancelada:
-                return "NFS-e cancelada";
+                return "NFS-e Cancelada";
             case DanfeStatus.Substituida:
-                return "NFS-e substituída";
+                return "NFS-e Substituída";
             default:
-                return "NFS-e gerada";
+                return "NFS-e Gerada";
         }
     }
 

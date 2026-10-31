@@ -48,7 +48,7 @@ internal static class DanfeFallback
         string? path = null)
     {
         if (value.HasValue)
-            return $"{value.Value.ToString("N2", culture)}%";
+            return $"{value.Value.ToString("N2", culture)} %";
 
         warnings.FieldMissing(fieldName, path, "-");
         return "-";
