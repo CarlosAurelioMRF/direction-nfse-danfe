@@ -910,7 +910,7 @@ public sealed class DanfeHtmlRenderer
         }
     }
 
-    private string GetDescricaoTipoRetencaoPisCofins(int? tpRetPisCofins, bool comPrefixo = true)
+    internal static string GetDescricaoTipoRetencaoPisCofins(int? tpRetPisCofins, bool comPrefixo = true)
     {
         /*
            Tipo de retenção ao do PIS/COFINS:
@@ -1042,7 +1042,7 @@ public sealed class DanfeHtmlRenderer
         }
     }
 
-    private string GetDescricaoCSTIBSCBS(string? cst)
+    internal static string GetDescricaoCSTIBSCBS(string? cst)
     {
         // Tabela oficial do CST do IBS/CBS (reforma tributária). Códigos fora da tabela
         // retornam o próprio código em vez de arriscar um texto incorreto.
@@ -1206,7 +1206,7 @@ public sealed class DanfeHtmlRenderer
                 return "-";
         }
     }
-    private string GetDescricaoRegimeEspecial(int? regEspTrib)
+    internal static string GetDescricaoRegimeEspecial(int? regEspTrib)
     {
         /*
            Tipos de Regimes Especiais de Tributação:
@@ -1239,7 +1239,7 @@ public sealed class DanfeHtmlRenderer
         }
     }
 
-    private string GetDescricaoTipoImunidade(int? tpImunidade)
+    internal static string GetDescricaoTipoImunidade(int? tpImunidade)
     {
         /*
            Tipos de Imunidades municipais:
@@ -1269,7 +1269,7 @@ public sealed class DanfeHtmlRenderer
         }
     }
 
-    private string GetDescricaoTipoSuspensaoISSQN(int? tpSusp)
+    internal static string GetDescricaoTipoSuspensaoISSQN(int? tpSusp)
     {
         /*
            Opção para Exigibilidade Suspensa:

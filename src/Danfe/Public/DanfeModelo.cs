@@ -12,5 +12,12 @@ public enum DanfeModelo
     /// Leiaute no padrão do sistema Nota Control, utilizado por diversas prefeituras
     /// (ex.: Goiânia, Anápolis, Aparecida de Goiânia, Ribeirão Preto, entre outras).
     /// </summary>
-    PadraoNotaControl = 1
+    PadraoNotaControl = 1,
+
+    /// <summary>
+    /// Versão simplificada (exigida pelo SEBRAE): reproduz a página de impressão da consulta
+    /// pública do Emissor Nacional (nfse.gov.br/ConsultaPublica/NFSe/Impressao), com os campos
+    /// da NFS-e empilhados por seção. Não usa template HTML nem as opções de logo/versão.
+    /// </summary>
+    Simplificada = 2
 }

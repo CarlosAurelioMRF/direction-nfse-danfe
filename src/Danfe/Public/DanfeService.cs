@@ -6,19 +6,22 @@ namespace Direction.NFSe.Danfe;
 
 public sealed class DanfeService : IDanfeService
 {
+    private readonly DanfeOptions _options;
     private readonly DanfeHtmlRenderer _renderer;
     private readonly DanfePdfGenerator _pdf;
 
     public DanfeService(DanfeOptions? options = null)
     {
-        options ??= new DanfeOptions();
-        _renderer = new DanfeHtmlRenderer(options);
+        _options = options ?? new DanfeOptions();
+        _renderer = new DanfeHtmlRenderer(_options);
         _pdf = new DanfePdfGenerator();
     }
 
     public DanfeResult Generate(NFSeSchema nfse, DanfeEnvironment environment, DanfeStatus status = DanfeStatus.Autorizada)
     {
-        var (html, warnings) = _renderer.RenderInternal(nfse, environment, status);
+        var (html, warnings) = _options.Modelo == DanfeModelo.Simplificada
+            ? new DanfeSimplificadaHtmlRenderer(_options).Render(nfse, environment, status)
+            : _renderer.RenderInternal(nfse, environment, status);
         var pdfBytes = _pdf.Generate(html);
 
         return new DanfeResult
@@ -34,16 +37,7 @@ public sealed class DanfeService : IDanfeService
     {
         var status = isCancelled ? DanfeStatus.Cancelada : DanfeStatus.Autorizada;
 
-        var (html, warnings) = _renderer.Render(nfse, environment, status);
-        var pdfBytes = _pdf.Generate(html);
-
-        return new DanfeResult
-        {
-            Environment = environment,
-            Html = html,
-            PdfBytes = pdfBytes,
-            Warnings = warnings
-        };
+        return Generate(nfse, environment, status);
     }
 
     public DanfeResult Generate(string xml, DanfeEnvironment environment, DanfeStatus status = DanfeStatus.Autorizada)
