@@ -12,6 +12,34 @@ public sealed class DanfeHtmlRenderer
     private const string TransparentPixelBase64 =
         "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR4nGNgYAAAAAMAASsJTYQAAAAASUVORK5CYII=";
 
+    public const string PreviewNotice = "PRÉ-VISUALIZAÇÃO - DOCUMENTO SEM VALOR FISCAL E SEM VALIDADE JURÍDICA";
+
+    private const string PreviewAccessKey = "PRÉ-VISUALIZAÇÃO: NFS-E AINDA NÃO EMITIDA";
+
+    // Mesmo estilo das marcas CANCELADA/SUBSTITUÍDA, com fonte menor para caber o texto mais longo.
+    private const string PreviewWatermarkDiv = @"<div style=""
+              position:absolute;
+              top:50%;
+              left:50%;
+              display:inline-block;
+              -webkit-transform: translate(-50%, -50%) rotate(-30deg);
+              transform: translate(-50%, -50%) rotate(-30deg);
+              -webkit-transform-origin: 50% 50%;
+              transform-origin: 50% 50%;
+              font-size:64px;
+              font-weight:800;
+              line-height:1.1;
+              text-align:center;
+              color: rgba(200,0,0,0.18);
+              border: 8px solid rgba(200,0,0,0.18);
+              padding: 20px 40px;
+              text-transform:uppercase;
+              z-index:9999;
+              pointer-events:none;
+              white-space:nowrap;"">
+                          PRÉ-VISUALIZAÇÃO<br/>SEM VALOR FISCAL
+              </div>";
+
     private readonly string _basePath;
     private readonly DanfeOptions _options;
 
@@ -47,7 +75,10 @@ public sealed class DanfeHtmlRenderer
 
         var isProd = environment == DanfeEnvironment.Production;
 
-        var validade = isProd ? "" : "NFS-e SEM VALIDADE JURÍDICA";
+        // Pré-visualização: a NFS-e ainda não existe, então o documento avisa que não tem valor nenhum.
+        var isPreview = status == DanfeStatus.Previa;
+
+        var validade = isPreview ? PreviewNotice : isProd ? "" : "NFS-e SEM VALIDADE JURÍDICA";
 
         // Root shortcuts (evita repetir cadeia e facilita paths)
         var inf = nfse.infNFSe;
@@ -82,7 +113,7 @@ public sealed class DanfeHtmlRenderer
         decimal vDescCond = infDps.valores?.vDescCondIncond?.vDescCond ?? 0M;
         decimal vDescIncond = infDps.valores?.vDescCondIncond?.vDescIncond ?? 0M;
 
-        string chaveAcesso = inf.Id!.Substring(3);
+        string chaveAcesso = isPreview ? PreviewAccessKey : inf.Id!.Substring(3);
         if (string.IsNullOrWhiteSpace(chaveAcesso)) warnings.FieldMissing("chaveAcesso", "infNFSe.Id", string.Empty);
 
         var ptBR = new CultureInfo("pt-BR");
@@ -105,9 +136,13 @@ public sealed class DanfeHtmlRenderer
 
         // QRCode
         string url = $"https://www.{(isProd ? "" : "producaorestrita.")}nfse.gov.br/ConsultaPublica/?tpc=1&chave={chaveAcesso}";
-        var bytes = Helper.GetQrCode(url);
-        var imgQrCodeSrc = $"data:image/png;base64,{Convert.ToBase64String(bytes)}";
-        var linkConsultaNacional = $"Consulte a NFSe em <a href=\"{url}\">{url}</a>.";
+        // Na pré-visualização não há chave de acesso: nada de QR Code nem link de consulta, que levariam a uma nota inexistente.
+        var imgQrCodeSrc = isPreview
+            ? $"data:image/png;base64,{TransparentPixelBase64}"
+            : $"data:image/png;base64,{Convert.ToBase64String(Helper.GetQrCode(url))}";
+        var linkConsultaNacional = isPreview
+            ? $"<span style=\"color:#c00000; font-weight:bold;\">{PreviewNotice}</span>"
+            : $"Consulte a NFSe em <a href=\"{url}\">{url}</a>.";
 
         // Municípios (auto init)
         if (_options.AutoInitializeMunicipios)
@@ -166,9 +201,9 @@ public sealed class DanfeHtmlRenderer
         decimal vTotalRetFed = (vIRRF ?? 0M) + (vCP ?? 0M) + (vCSLL ?? 0M);
         decimal vDebPisCofins = (vPIS ?? 0M) + (vCOFINS ?? 0M);
 
-        // Verifica se a NFSe está cancelada
+        // Verifica se a NFSe está cancelada (a marca d'água da pré-visualização usa o mesmo espaço do template)
         var isCancelled = status == DanfeStatus.Cancelada;
-        string canceladaDiv = isCancelled
+        string canceladaDiv = isPreview ? PreviewWatermarkDiv : isCancelled
             ? @"<div style=""
               position:absolute;
               top:50%;
@@ -236,6 +271,11 @@ public sealed class DanfeHtmlRenderer
         infComplementaresV2 = infComplementaresV2 == "-"
             ? totaisAproximadosTexto
             : $"{infComplementaresV2}<br/>{totaisAproximadosTexto}";
+
+        if (isPreview)
+        {
+            infComplementaresV2 = $"{linkConsultaNacional}<br/>{infComplementaresV2}";
+        }
 
         // Monta mapa de placeholders (agora com warnings)
         var map = new Dictionary<string, string>
@@ -421,7 +461,21 @@ public sealed class DanfeHtmlRenderer
         foreach (var kv in BuildIbsCbsMap(inf, infDps, ptBR, warnings))
             map[kv.Key] = kv.Value;
 
+        // Pré-visualização: número e data/hora da NFS-e só existem depois da emissão.
+        if (isPreview)
+        {
+            map["{{NUMERO_NFSE}}"] = "-";
+            map["{{DATA_HORA_EMISSAO}}"] = "-";
+        }
+
         template = Helper.ApplyConditionalSections(template, hasTomador, hasIntermediario, hasDestinatario, hasLogoEmpresa, isDestinatarioProprioTomador);
+
+        // A legenda do QR Code é fixa no template e falaria de uma chave que ainda não existe.
+        if (isPreview)
+        {
+            template = Regex.Replace(template, @"(<div class=""qr-caption"">)[\s\S]*?(</div>)",
+                "$1Pré-visualização: o QR Code e a chave de acesso só existem depois da emissão da NFS-e.$2");
+        }
 
         // Aplica os replaces
         foreach (var kv in map)
@@ -1117,6 +1171,8 @@ public sealed class DanfeHtmlRenderer
                 return "NFS-e Cancelada";
             case DanfeStatus.Substituida:
                 return "NFS-e Substituída";
+            case DanfeStatus.Previa:
+                return "Pré-visualização (não emitida)";
             default:
                 return "NFS-e Gerada";
         }
